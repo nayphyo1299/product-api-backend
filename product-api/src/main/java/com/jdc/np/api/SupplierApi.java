@@ -1,0 +1,47 @@
+package com.jdc.np.api;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.jdc.np.api.inputs.SupplierForm;
+import com.jdc.np.api.outputs.SelectSupplier;
+import com.jdc.np.model.services.SupplierService;
+import com.jdc.np.utils.ModificationResult;
+
+@RestController
+@RequestMapping("admin/suppliers")
+@Transactional(readOnly = true)
+public class SupplierApi {
+
+	@Autowired
+	private SupplierService service;
+	
+	@GetMapping
+	List<SelectSupplier> getAll(){
+		return service.findByIsActive();
+	}
+	
+	@GetMapping("{id}")
+	SelectSupplier findById(@PathVariable Integer id) {
+		return service.findById(id);
+	}
+	
+	@PostMapping
+	ModificationResult<Integer> update( @RequestBody SupplierForm form){
+		return service.save(form);
+	}
+	
+	@PutMapping("{id}")
+	ModificationResult<Integer> update(@PathVariable Integer id, @RequestBody SupplierForm form ){
+		return service.update(id,form);
+	}
+}

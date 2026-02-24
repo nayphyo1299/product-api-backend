@@ -1,0 +1,47 @@
+package com.jdc.np.api;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.jdc.np.api.inputs.CategoryForm;
+import com.jdc.np.api.outputs.SelectCategory;
+import com.jdc.np.model.services.CategoryService;
+import com.jdc.np.utils.ModificationResult;
+
+@RestController
+@RequestMapping("admin/categories")
+public class CategoryApi {
+
+	@Autowired
+	private CategoryService service;
+	
+	@GetMapping
+	List<SelectCategory> findAll(){		
+		return service.findByIsActive();
+	}
+	
+	@GetMapping("{id}")
+	SelectCategory findById(@PathVariable int id) {
+		return service.findById(id);
+	}
+	
+
+	@PostMapping
+	ModificationResult<Integer> save( @Validated @RequestBody CategoryForm form){
+		return service.save(form);
+	}
+	
+	@PutMapping("{id}")
+	ModificationResult<Integer> update(@PathVariable Integer id, @Validated @RequestBody(required = false) CategoryForm form){
+		return service.update(id,form);
+	}
+}

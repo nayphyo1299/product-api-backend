@@ -1,0 +1,55 @@
+package com.jdc.np.api.outputs;
+
+import java.time.LocalDate;
+
+
+import com.jdc.np.model.entities.ProductPrice_;
+import com.jdc.np.model.entities.Product_;
+import com.jdc.np.model.entities.Category;
+import com.jdc.np.model.entities.Product;
+import com.jdc.np.model.entities.ProductPrice;
+import com.jdc.np.model.entities.Size;
+import com.jdc.np.model.entities.ProductPrice.PriceType;
+
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
+
+public record SelectProductPrice(
+		Integer id,
+		Category category,
+		Product product,	
+		Size size,
+		PriceType priceType,
+		Double price,
+		LocalDate createAt,
+		LocalDate updateAt
+		) {
+
+	public static SelectProductPrice from(ProductPrice p) {
+		return new SelectProductPrice(p.getId(),
+				p.getProduct().getCategory(),
+				p.getProduct(),
+				p.getSize(),
+				p.getPriceType(),
+				p.getPrice(), 
+				p.getCreateAt(), 
+				p.getUpdateAt());
+	}
+
+	public static void select(CriteriaBuilder cb, CriteriaQuery<SelectProductPrice> cq, Root<ProductPrice> root) {
+		cq.select(
+				cb.construct(
+						SelectProductPrice.class,
+						root.get(ProductPrice_.id),
+						root.get(ProductPrice_.product).get(Product_.category),
+						root.get(ProductPrice_.product),
+						root.get(ProductPrice_.size),
+						root.get(ProductPrice_.priceType),
+						root.get(ProductPrice_.price),
+						root.get(ProductPrice_.createAt),
+						root.get(ProductPrice_.updateAt))
+				);
+	}
+
+}
